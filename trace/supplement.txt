@@ -1,0 +1,67 @@
+PC-554 · Supplemental original Codex records, UTC
+
+These excerpts supplement the tool-call and output records in excerpts.txt,
+finite.txt and clean.txt. Some excerpts end before workspace or session details.
+The replay command excerpt at 21:03:11 omits the original paths and wrapper.
+
+2026-12-16T20:57:25.771Z · Edge author / later reviewer and upper-bound author · assistant update excerpt · record 142
+I found the full Caruso manuscript in the DOE archive. Its note 20 says the authors inferred hole doping from \(T_c\). That leaves the independent doping check open. I’ll also test what the measured transport trends can rule out when scattering depends on direction.
+
+2026-12-16T21:03:11.523Z · Coordinating session · tool call excerpt · record 374
+verify.py > review4.txt
+
+2026-12-16T21:05:30.811Z · Edge author / later reviewer and upper-bound author · tool call excerpt · record 451
+tools/lit/lit fulltext 10.1103/physrevb.72.052505 --grep 'anisotropic|critical|pair.breaking|forward|transport'; for a in cites refs; do tools/lit/lit "$a" 10.1103/physrevb.72.052505 --kind any -n 200 --out "$LIT_CACHE_DIR/$a-iyengar.json"; done
+
+2026-12-16T21:06:52.652Z · Edge author / later reviewer and upper-bound author · assistant update excerpt · record 534
+The independent review reproduced the numerical checks and confirmed the coefficient discrepancy. I’ll package the sharp bound as a partial result for the stated model and keep the film–bulk sensitivity analysis separate.
+
+2026-12-16T21:23:56.536Z · Edge author / later reviewer and upper-bound author · assistant update excerpt · record 853
+I’ll check the finite-temperature proof against the baseline equations, especially whether its error bounds hold when the scattering kernel approaches a singular limit.
+
+2026-12-16T21:25:14.799Z · Edge author / later reviewer and upper-bound author · assistant update excerpt · record 891
+The finite-temperature bound checks out, including the nearly singular scattering limit. I also found a way to remove the need for a separate gap-relaxation measurement. The resulting test uses the transport width, transition temperature, and normalized stiffness.
+
+2026-12-16T21:25:46.515Z · Edge author / later reviewer and upper-bound author · assistant update excerpt · record 911
+The finite-temperature proof passes review. The lower bound is uniform over scattering shapes, including sequences approaching singular kernels. Its sharp limiting coefficient agrees with the baseline. It establishes a uniform lower limit, not uniform convergence of the stiffness itself.
+
+2026-12-16T21:27:34.671Z · Separate reviewer · assistant update excerpt · record 998
+I’ll check whether the new bound really eliminates the gap relaxation rate and whether its sharp limit survives changes in scattering shape.
+
+2026-12-16T21:27:58.659Z · Separate reviewer · assistant update excerpt · record 1016
+The transport-only bound and its asymptotic sharpness pass review. The introduction should clarify that only the first formula requires the gap relaxation rate.
+
+2026-12-16T21:28:49.724Z · Edge author / later reviewer and upper-bound author · assistant update excerpt · record 920
+I’ll compare the final code with the proof, recheck the current-response inequality, and rerun the numerical checks under the core and memory limits.
+
+2026-12-16T21:28:57.596Z · Coordinating session · assistant update excerpt · record 1425
+The linewidth-only bound passed independent review. At \(R/T_c=10\), the calculation gives a conservative floor of about 0.1193 for \(G(R/T_c)^2\). The higher value 0.158384 applies in the large-ratio limit. I’ll keep those two results separate in the draft.
+
+2026-12-16T21:29:25.477Z · Edge author / later reviewer and upper-bound author · assistant update excerpt · record 945
+Final OR4 verification passed. `finite.py` reproduced `finite.txt` byte-for-byte under the one-core, 2 GiB cap. All 15 nonlinear checks passed.
+
+The code matches the proof, including the transport-only bound. The inequality \(J\ge (t+m\langle g\rangle)/g\) holds on the \(\pi\)-odd response sector. Its integrability estimate depends on scattering shape, while the lower bound remains uniform. The numerical values use floating-point arithmetic.
+
+2026-12-16T21:37:36.041Z · Edge author / later reviewer and upper-bound author · assistant update excerpt · record 983
+I’ll check the clean-limit argument and look for a direct proof of the upper bound \(G\leq 1\), with particular attention to the variation and the low-frequency endpoint.
+
+2026-12-16T21:38:57.087Z · Edge author / later reviewer and upper-bound author · assistant update excerpt · record 1009
+The lower-bound proof checks out. A pointwise comparison with the frequency derivative can fail for some scattering shapes, so I’m checking an integrated argument for the upper bound.
+
+2026-12-16T21:40:11.776Z · Edge author / later reviewer and upper-bound author · assistant update excerpt · record 1040
+I found an integrated argument for \(G\leq 1\). Together with the lower bound, it gives uniform convergence to the clean value as \(R/T_c\) tends to zero. I’ll write out the proof and its assumptions for independent review.
+
+2026-12-16T21:41:30.822Z · Edge author / later reviewer and upper-bound author · assistant update excerpt · record 1056
+The upper-bound proof is now in `materials/upper.md`. I’m checking the frequency normalization, the sign of the probe derivative, and the order of the limits before handing it over for review.
+
+2026-12-16T21:42:55.012Z · Coordinating session · assistant update excerpt · record 2111
+The PC-554 proof now covers both limits. Within the stated model, weak transport scattering forces the stiffness back to its clean value. If the normalized stiffness vanishes, the elastic linewidth must be large compared with \(T_c\). That gives a direct test of the mechanism without fitting a doping curve.
+
+2026-12-16T21:43:04.884Z · Separate reviewer · assistant update excerpt · record 1483
+I’ll check OR4’s integrated response proof and both numerical implementations, focusing on which assumptions are needed when the scattering shape changes.
+
+2026-12-16T21:44:05.087Z · Separate reviewer · assistant update excerpt · record 1510
+OR4’s integrated upper bound, uniform clean limit, and isotropic calculations passed review. I found no substantive proof or code errors. I suggested one sentence to make existence of the infinite-bandwidth solution explicit. The numerical scripts cover the reported ranges and provide floating-point checks.
+
+2026-12-16T21:45:00.301Z · Coordinating session · assistant update excerpt · record 2203
+All four PC-554 calculations reproduced byte-for-byte from an isolated copy of the review packet.

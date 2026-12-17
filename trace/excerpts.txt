@@ -1,0 +1,412 @@
+PC-554 · Redacted excerpts from the originating Codex tool transcript
+
+These excerpts preserve original timestamps, record order and selected text.
+The export omits unrelated projects, internal material, personal paths,
+administration, nonpublic session data, most third-party text and the
+separate reviewer session. It is incomplete. Local helper variables in the
+shell fragments are unresolved. Use the included verify.py to reproduce.
+The proof below is the original draft before review. The final statement in
+README.md clarifies the small-gap branch and the singular endpoint.
+
+2026-12-16T20:55:54.837Z  exec / excerpt  [record 70]
+tools/lit/lit get 10.1103/5nzl-fjmx; tools/lit/lit fulltext 10.1103/5nzl-fjmx --grep 'superfluid|disorder|film|pair'; tools/lit/lit find 'relevance disorder superconductivity cuprates' --author Caruso --kind any
+
+2026-12-16T20:55:55.647Z  output / excerpt  [record 73]
+ 2026 PRL Roberta Caruso, Xu-Gang He, Anthony T. Bollinger +1: (Ir)Relevance of Disorder for Superconductivity in Cuprates
+  doi:10.1103/5nzl-fjmx | W7119527454 | cited 4 | journal
+  access: closed   local: no
+
+2026-12-16T20:56:24.729Z  exec / excerpt  [record 94]
+curl -sSfL https://www.osti.gov/servlets/purl/3022510 -o caruso.pdf; file caruso.pdf; pdftotext -layout caruso.pdf caruso.txt && cat caruso.txt | head -225
+
+2026-12-16T20:56:27.694Z  output / excerpt  [record 97]
+ caruso.pdf: PDF document, version 1.4, 10 page(s)
+
+2026-12-16T20:57:28.632Z  exec / excerpt  [record 143]
+for query in 'anisotropic impurity pair breaking penetration depth' 'strong pair breaking penetration depth Kogan' 'angular scattering superfluid stiffness transport cuprate' 'dirty d wave universal stiffness conductivity scaling' 'Emergence Fermi liquid BCS overdoped cuprates' 'angular harmonics anisotropic impurity d-wave Ginzburg Landau'; do tools/lit/lit find "$query" --kind any --no-snippet -n 14; done
+
+2026-12-16T20:57:55.425Z  exec / excerpt  [record 153]
+* **Theory.** In a circular weak-coupling d-wave model with nonmagnetic elastic Born scattering depending only on the deflection angle, test whether the dimensionless combination X = (ρs(0)/ρclean) (R/Tc)² has a strictly positive, sharp lower limit at a pair-breaking edge, where 2R is the elastic normal Drude linewidth in temperature units. Take Tc/P → 0 at fixed smooth strictly positive angular shape, P the second angular relaxation half-rate. Then optimize over shapes. A nonpositive infimum, counterexample or prior equivalent bound stops this claim. The target is a constraint on a mechanism within a model. No material approximation error is bounded. It would take an independently normalized stiffness and elastic optical line near the edge to apply the result.
+* **Numerics.** Before treating any new formula as a candidate, require the isotropic Born limit to agree with the known strong pair-breaking result, verify angular dependence against the nonlinear self-consistency and current response at decreasing Tc/P for isotropic, forward- and backward-weighted kernels, and exhibit an approaching sequence for sharpness. Require 0.5% relative agreement at Tc/P ≤ 0.01 and less than 0.05% change on angular and quadrature refinement. Expect analytic O((Tc/P)²) corrections at fixed shape and numerical integration error below 0.01%. These checks supplement the proof. They cannot qualify a particular film as asymptotic.
+
+2026-12-16T20:59:06.627Z  exec / excerpt  [record 217]
+tools/lit/lit find 'strong pairbreaking anisotropic superconductors erratum' --kind any --mode title; tools/lit/lit find 'superfluid density strong pair breaking' --no-snippet --author broun --kind any; tools/lit/lit find 'angular harmonics superfluid density cuprates' --mode title --kind any --no-snippet
+
+2026-12-16T20:59:10.008Z  output / excerpt  [record 220]
+9. 2025 PRX Broun +3: Beyond Homes Scaling: Disorder, the Planckian Bound, and a New Universality [10.1103/xbv7-3s3h] c4 open
+
+2026-12-16T20:59:23.545Z  exec / excerpt  [record 224]
+tools/lit/lit fulltext 10.1103/xbv7-3s3h --grep 'pair breaking|d-wave|asymptotic|quadratic' > "$LIT_CACHE_DIR/broun.txt"; cat "$LIT_CACHE_DIR/broun.txt"; for a in cites refs; do tools/lit/lit "$a" 10.1103/xbv7-3s3h --kind any -n 200 --out "$LIT_CACHE_DIR/$a-broun.json"; done
+
+2026-12-16T20:59:53.123Z  exec / excerpt  [record 270]
+sed -n '489,590p' broun-prx.txt; rg -n 'ΓN |ΓN\\)|ð37Þ|ð11Þ|linear response|per spin' broun-prx.txt | head -24; head -2 broun-prx.txt; pdfinfo broun-prx.pdf | head -16
+
+2026-12-16T20:59:53.295Z  output / excerpt  [record 273]
+Title:           Beyond Homes Scaling: Disorder, the Planckian Bound, and a New Universality
+Subject:         doi:10.1103/xbv7-3s3h url:https://doi.org/10.1103/xbv7-3s3h
+Pages:           18
+
+2026-12-16T21:00:09.170Z  exec / excerpt  [record 277]
+cat >> README.md <<'EOF'
+
+## Follow-up registered before numerical evaluation
+
+The literal isotropic reproduction gate fails on the page. [Broun et al.](https://doi.org/10.1103/xbv7-3s3h), Eq. 44, integrate Δ₀²/(2ω̃³) from ΓN to infinity as Δ₀²/ΓN². The integral gives one quarter of that. Their Eq. 51 therefore differs from the coefficient obtained from their integral and gap ratio. The power law is unchanged. Preserve the failed comparison separately. Check the proposed correction against their unexpanded isotropic zero-temperature equations at Born, unitary and intermediate phase shifts, and an independent angular calculation for Born. Require each at Tc/ΓN ≤ 0.005 to agree with 2π²(1+c²)/(13+5c²) to 0.5%, with c the cotangent of the phase shift, and refinement below 0.05%. A surviving correction would justify considering the angular bound as a separate theorem.
+
+2026-12-16T21:00:59.777Z  exec / excerpt  [record 287]
+cat > verify.py <<'PY'
+"""Direct numerical checks for the PC-554 elastic edge calculation.
+
+Units P = 1 (or Gamma_N = 1 for point scatterers), hbar = kB = 1.
+Both solvers integrate the nonlinear zero-temperature equations. Neither
+uses the proposed small-gap expansion to evaluate a stiffness.
+"""
+from math import expm1, inf, log, log1p, pi, sqrt
+
+import numpy as np
+from scipy.optimize import brentq
+from scipy.special import digamma, roots_legendre
+
+
+def F(x):
+    z = x - 1
+    return .5 - z/3 + z*z/4 if abs(z) < 1e-5 else (z - log1p(z)) / z**2
+
+
+def coefficient(r, s, a):
+    return 2*pi**2 * r**2 * (F(r) + F(s)) / (3 + 2*a)
+
+
+def log_critical(tc):
+    """log(Pcrit/P) by inversion of the linearized (AG) equation."""
+    x = 1 / (2*pi*tc)
+    return digamma(.5 + x) - log(x)
+
+
+def frequencies(n):
+    x, weights = roots_legendre(n)
+    return (1+x)/(1-x), 2*weights/(1-x)**2
+
+
+def point_impurities(tc, c, n):
+    """Broun et al., PRX 15, 041005, Eqs. 18-31, integrate over w_tilde.
+
+    c is the cotangent of the scattering phase shift. delta is the maximum
+    gap. y = w_tilde runs from the zero of y-Sigma(y) to infinity.
+    """
+    alpha = 1 - 1/(1+c*c)
+    z, weights = frequencies(n)
+    f2 = np.cos(2*pi*np.arange(n)/n)**2
+
+    def solve(delta, measure=False):
+        def sigma(y):
+            g = np.mean((1 + delta**2*f2/y**2)**(-.5))
+            return g / (alpha + (1-alpha)*g*g)
+
+        y0 = brentq(lambda y: y - sigma(y), .5, 2., xtol=1.e-14)
+        y = (y0 + z)[:, None]
+        den = np.sqrt(y*y + delta*delta*f2)
+        g = np.mean(y / den, axis=1)
+        dg = np.mean(delta*delta*f2 / den**3, axis=1)
+        b = (1-alpha)*g*g
+        jac = 1 - dg * (alpha-b) / (alpha+b)**2
+        if measure:
+            return weights @ (dg*jac)
+        integrand = 1/y[:, 0] - 2*np.mean(f2/den, axis=1)*jac
+        return log(y0) + weights @ integrand - log_critical(tc)
+
+    delta = brentq(solve, 0, .35, xtol=1.e-13)
+    return delta/tc, solve(delta, True)/tc**2
+
+
+def angular_born(tc, kappa, n):
+    """Discretize the Fermi circle and solve for the spectral angles u.
+
+    W(theta) proportional to exp(kappa*cos(theta)). Use an analytic current
+    derivative at zero momentum, solving the same Newton matrix in the odd
+    sector. The angular and transformed frequency grids both have n nodes.
+    """
+    theta = 2*pi * np.arange(n)/n
+    phi = np.sqrt(2) * np.cos(2*theta)
+    v = np.cos(theta)
+    W = np.exp(kappa*np.cos(theta[:, None]-theta[None, :]))
+    W /= W[0] @ (1-np.cos(2*theta))
+    r, p, s, a = [W[0] @ (1-np.cos(m*theta)) for m in range(1, 5)]
+    assert abs(p-1) < 1.e-12
+    omega, weights = frequencies(n)
+    h = n//2
+    q = n//4
+    I = np.eye(n)
+
+    def solve(gap, measure=False):
+        w = omega[:, None]
+        u = gap*phi/(w+1)
+        for _ in range(8):
+            f, g = np.sin(u), np.cos(u)
+            A, B = w + g @ W.T, gap*phi + f @ W.T
+            res = A*f - B*g
+            J = (I*(A*g + B*f)[:, :, None]
+                 - W*(g[:, :, None]*g[:, None, :] + f[:, :, None]*f[:, None, :]))
+            if np.max(abs(res)) < 3.e-14:
+                break
+            # u(theta+pi/2) = -u(theta), removes the uniform zero mode.
+            M = J[:, :q, :]
+            M = M[:, :, :q] - M[:, :, q:h] + M[:, :, h:h+q] - M[:, :, h+q:]
+            step = np.linalg.solve(M, res[:, :q, None])[:, :, 0]
+            u -= np.hstack([step, -step, step, -step])
+        else:
+            raise ArithmeticError('nonlinear equation failed to converge')
+        if measure:
+            src = f*v
+            M = J[:, :h, :h] - J[:, :h, h:]
+            response = np.linalg.solve(M, src[:, :h, None])[:, :, 0]
+            return weights @ np.mean(src[:, :h]*response, axis=1) / np.mean(v*v)
+        return weights @ (1/(omega+1) - np.mean(phi*f, axis=1)/gap) - log_critical(tc)
+
+    gap = brentq(solve, .01*tc, 6.*tc, xtol=1.e-13)
+    return (sqrt(2)*gap/tc, solve(gap, True)*(r/tc)**2,
+            coefficient(r, s, a), (r, s, a))
+
+
+def main():
+    """Print the controls and enforce the two numerical registrations."""
+    print('point impurities: c, Tc/Gamma_N, max gap/Tc, X, X_limit, printed, relative error, refinement')
+    for c in (inf, 1., 0.):
+        exact = 2*pi**2/(5 + 8/(1+c*c))
+        for tc in (.04, .02, .01, .005, .0025):
+            _, coarse = point_impurities(tc, c, 40)
+            gap, X = point_impurities(tc, c, 80)
+            print(f'{c:5g} {tc:.4f} {gap:.8f} {X:.8f} {exact:.8f} {4*exact:.8f} '
+                  f'{X/exact-1:+.3g} {abs(coarse/X-1):.3g}')
+            if tc <= .005:
+                assert abs(X/exact-1) < .005 and abs(coarse/X-1) < .0005
+            if c == inf:
+                born = X
+    print('angular Born: kappa, Tc/P, max gap/Tc, X, X_limit, relative error, refinement')
+    for kappa in (0., 3., -3.):
+        for tc in (.04, .02, .01, .005, .0025):
+            _, coarse, _, _ = angular_born(tc, kappa, 32)
+            gap, X, exact, rates = angular_born(tc, kappa, 64)
+            if tc == .04:
+                print('  (R/P, C3/P, C4/P) =', tuple(round(float(v), 9) for v in rates))
+            print(f'{kappa:+g} {tc:.4f} {gap:.8f} {X:.8f} {exact:.8f} '
+                  f'{X/exact-1:+.3g} {abs(coarse/X-1):.3g}')
+            if tc <= .01:
+                assert abs(X/exact-1) < .005 and abs(coarse/X-1) < .0005
+            if kappa == 0 and tc == .0025:
+                print(f'  angular vs point relative error {abs(X/born-1):.3g}')
+                assert abs(X/born-1) < .0005
+    floor = coefficient(.25, 2.25, 4)
+    print(f'sharp infimum {floor:.10f}, isotropic Born {2*pi**2/5:.10f}')
+    print('wrapped Gaussian width (radians), X_limit, gap from infimum')
+    for width in (1., .3, .1, .03, .01, .003, .001):
+        r, _, s, a = [expm1(-.5*m*m*width**2)/expm1(-2*width**2) for m in range(1, 5)]
+        C = coefficient(r, s, a)
+        print(f'{width:g} {C:.10f} {C-floor:.3g}')
+        assert C > floor
+    print('fixed r=1: isotropic + symmetric 120-degree peaks, isotropic fraction and X_limit')
+    for eps in (.1, .01, 1.e-4, 1.e-8):
+        print(f'{eps:g} {coefficient(1, eps/(1.5-.5*eps), 1):.8f}')
+
+
+if __name__ == '__main__':
+    main()
+PY
+
+2026-12-16T21:00:59.877Z  output / excerpt  [record 290]
+ Wed Dec 16 21:00:59 UTC 2026
+Wed Dec 16 21:00:59 UTC 2026
+
+2026-12-16T21:01:03.686Z  exec / excerpt  [record 294]
+store("verify",`${load("cap")} -u ${load('u')}/verify.py > ${load('u')}/checks.txt; cat ${load('u')}/checks.txt`);
+
+2026-12-16T21:01:15.177Z  output / excerpt  [record 298]
+point impurities: c, Tc/Gamma_N, max gap/Tc, X, X_limit, printed, relative error, refinement
+  inf 0.0400 3.95510597 3.88515858 3.94784176 15.79136704 -0.0159 2.8e-13
+  inf 0.0200 3.96904261 3.93181916 3.94784176 15.79136704 -0.00406 1.37e-12
+  inf 0.0100 3.97262981 3.94381296 3.94784176 15.79136704 -0.00102 8.58e-13
+  inf 0.0050 3.97353347 3.94683309 3.94784176 15.79136704 -0.000255 1.23e-11
+  inf 0.0025 3.97375982 3.94758950 3.94784176 15.79136704 -6.39e-05 5.88e-11
+    1 0.0400 2.95309738 2.16325941 2.19324542 8.77298169 -0.0137 3.26e-13
+    1 0.0200 2.95965015 2.18557741 2.19324542 8.77298169 -0.0035 9.68e-13
+    1 0.0100 2.96134962 2.19131710 2.19324542 8.77298169 -0.000879 5.38e-12
+    1 0.0050 2.96177859 2.19276263 2.19324542 8.77298169 -0.00022 1.88e-11
+    1 0.0025 2.96188610 2.19312468 2.19324542 8.77298169 -5.51e-05 2.78e-11
+    0 0.0400 2.45827484 1.49832550 1.51840068 6.07360271 -0.0132 1.89e-13
+    0 0.0200 2.46286866 1.51326643 1.51840068 6.07360271 -0.00338 2.74e-13
+    0 0.0100 2.46406477 1.51710949 1.51840068 6.07360271 -0.00085 2.02e-12
+    0 0.0050 2.46436700 1.51807740 1.51840068 6.07360271 -0.000213 1.44e-12
+    0 0.0025 2.46444277 1.51831983 1.51840068 6.07360271 -5.32e-05 1.68e-12
+angular Born: kappa, Tc/P, max gap/Tc, X, X_limit, relative error, refinement
+  (R/P, C3/P, C4/P) = (1.0, 1.0, 1.0)
++0 0.0400 3.95510597 3.88515858 3.94784176 -0.0159 4.03e-13
++0 0.0200 3.96904261 3.93181916 3.94784176 -0.00406 1.58e-12
++0 0.0100 3.97262981 3.94381296 3.94784176 -0.00102 3.08e-12
++0 0.0050 3.97353347 3.94683309 3.94784176 -0.000255 2.05e-11
++0 0.0025 3.97375982 3.94758950 3.94784176 -6.39e-05 1.22e-11
+  angular vs point relative error 2.99e-11
+  (R/P, C3/P, C4/P) = (0.351885474, 1.487732773, 1.728305403)
++3 0.0400 3.48320808 0.49187756 0.50116352 -0.0185 4.3e-13
++3 0.0200 3.49344482 0.49878527 0.50116352 -0.00475 1.28e-12
++3 0.0100 3.49608676 0.50056524 0.50116352 -0.00119 3.13e-12
++3 0.0050 3.49675277 0.50101372 0.50116352 -0.000299 1.16e-12
++3 0.0025 3.49691963 0.50112606 0.50116352 -7.48e-05 3.9e-11
+  (R/P, C3/P, C4/P) = (3.351885474, 2.216038175, 1.728305403)
+-3 0.0400 3.48320808 16.62820454 16.85680199 -0.0136 1.43e-13
+-3 0.0200 3.49344482 16.79834162 16.85680199 -0.00347 1.9e-12
+-3 0.0100 3.49608676 16.84210041 16.85680199 -0.000872 3.27e-13
+-3 0.0050 3.49675277 16.85312110 16.85680199 -0.000218 1.6e-11
+-3 0.0025 3.49691963 16.85588142 16.85680199 -5.46e-05 8.99e-11
+sharp infimum 0.1583841182, isotropic Born 3.9478417604
+wrapped Gaussian width (radians), X_limit, gap from infimum
+1 0.9794800893 0.821
+0.3 0.2132377927 0.0549
+0.1 0.1640782405 0.00569
+0.03 0.1588922313 0.000508
+0.01 0.1584405324 5.64e-05
+0.003 0.1583891951 5.08e-06
+0.001 0.1583846823 5.64e-07
+fixed r=1: isotropic + symmetric 120-degree peaks, isotropic fraction and X_limit
+0.1 9.91270581
+0.01 18.03464043
+0.0001 35.99242496
+1e-08 72.34872487
+
+2026-12-16T21:02:56.210Z  exec / excerpt  [record 316]
+cat > RESULT.md <<'EOF'
+# A sharp bound on how far elastic scattering can suppress d-wave stiffness at a pair-breaking edge
+
+[Physics Commons, problem PC-554](https://openrsi.foundation/openrsi-physics/#commons/p/PC-554) asks how to separate pair breaking from loss of phase coherence. A lower limit on stiffness at given transition temperature and measured transport width would test whether pair breaking by itself suffices. Here is one such limit for a restricted homogeneous model. No sample is identified as violating it.
+
+## Result
+
+Let $G=\\rho_s(0)/\\rho_{\\rm clean}$, the zero-temperature stiffness divided by its clean value for the same band. Let $2R$ denote the full normal-state elastic current relaxation rate in energy units. Use $\\hbar=k_B=1$. Consider a single circular Fermi surface, constant speed, a weak separable $d_{x^2-y^2}$ pairing interaction, and nonmagnetic, elastic, self-consistent Born scattering. The angular scattering density is smooth, strictly positive, even and depends only on deflection. Include the response of the impurity self-energy in the current. Work in the wide-cutoff quasiclassical limit without localization, inelastic scattering, additional current renormalization, inhomogeneity or phase fluctuations. The measured transition is assumed to be the uniform mean-field instability.
+
+At fixed angular shape take the continuous pair-breaking edge $T_c/P\\to0$, where $P$ is the relaxation half-rate in the gap channel. Then
+
+$$
+X=\\lim_{T_c/P\\to0}G(R/T_c)^2
+\\quad\\text{satisfies}\\quad
+X\\ge\\frac{\\pi^2}{88}[F(1/4)+F(9/4)]
+=0.1583841182\\ldots,\\qquad
+F(z)=\\frac{z-1-\\ln z}{(z-1)^2},\\quad F(1)=\\tfrac12.
+$$
+
+The constant is optimal over shapes. There is no finite upper bound over the same class, even fixing $R/P=1$. For isotropic Born scattering $X=2\\pi^2/5=3.9478417604\\ldots$. Thus the allowed lower edge can fall almost 25-fold below a point-scatterer calculation. We also give sharp bounds conditioned on $R/P$.
+
+This is a bound on a **limiting coefficient**. Finite-$T_c$ corrections need control even for the sign of a comparison with the floor. No uniform estimate over increasingly singular kernels is asserted.
+
+## Collision operator and gap equation
+
+Use $\\langle\\cdot\\rangle$ for the uniform Fermi-circle average and $\\phi(\\theta)=\\sqrt{2}\\cos 2\\theta$. Write the attractive interaction as $-V\\phi(\\theta)\\phi(\\theta')$, with gap $\\Psi\\phi$. Let $W(\\theta-\\theta')$ be the Born half-rate density including the impurity density and squared potential, with normalized measure $d\\theta'/(2\\pi)$. Put
+
+$$
+C h=\\langle W(\\theta-\\theta')[h(\\theta)-h(\\theta')]\\rangle_{\\theta'},\\qquad
+C_m=\\langle W(\\alpha)(1-\\cos m\\alpha)\\rangle_\\alpha.
+$$
+
+The normal collision operator is $2C$. The current is a first harmonic, so $R=C_1$. The gap is a second harmonic, so $P=C_2$. Set $r=R/P$, $s=C_3/P$, $a=C_4/P$.
+
+For positive Matsubara frequency $\\omega$ the uniform Born equations read
+
+$$
+(\\omega+W*g)f=(\\Psi\\phi+W*f)g,\\qquad g=\\sqrt{1-f^2}.
+$$
+
+Here $*$ denotes angular convolution. This is the quasiclassical Born self-energy in both normal and anomalous channels. See [Özdemir et al.](https://arxiv.org/abs/2206.01348), Sec. II, for the momentum-dependent self-energy and vertex framework in cuprates. We retain only elastic weak scattering and specialize the band and kernel as above.
+
+Write $A=\\omega+C$. Expand $f=f_1+f_3+\\cdots$ in odd powers of $\\Psi$. Substituting $g=1-f_1^2/2+\\cdots$ gives
+
+$$
+f_1=\\frac{\\Psi\\phi}{\\omega+P},\\qquad
+A f_3=-\\tfrac12 f_1 A(f_1^2).
+$$
+
+In the cubic term the two contributions are $-f_1^2(\\Psi\\phi+W*f_1)/2$ and $f_1 (W*f_1^2)/2$. The first-order equation combines them into the expression shown. Self-adjointness, $\\phi^2=1+\\cos4\\theta$ and $\\langle\\phi^4\\rangle=3/2$ give
+
+$$
+-\\langle\\phi f_3\\rangle/\\Psi=
+\\frac{\\Psi^2}{2}\\frac{3\\omega/2+C_4/2}{(\\omega+P)^4}.
+$$
+
+If $T_{c0}$ is the clean pairing scale, subtraction of the clean linearized equation from the disordered one gives
+$\\ln(T_{c0}/T_c)=\\psi(1/2+x)-\\psi(1/2)$ with $x=P/(2\\pi T_c)$ and $\\psi$ the digamma. Thus for $P_*=\\pi e^{-\\gamma}T_{c0}/2$, with $\\gamma$ Euler's constant,
+
+$$
+\\ln(P_*/P)=\\psi(1/2+x)-\\ln x
+=\\frac{\\pi^2 T_c^2}{6P^2}+O((T_c/P)^4).
+$$
+
+Equivalently at zero temperature subtract the linearized critical integral $\\int d\\omega/(\\omega+P_*)$ from the gap equation, using the same high-frequency cutoff before sending it to infinity. This yields
+
+$$
+\\ln(P_*/P)
+=\\int_0^\\infty\\!\\left[\\frac1{\\omega+P}-\\frac{\\langle\\phi f\\rangle}{\\Psi}\\right]d\\omega
+=\\frac{\\Psi^2}{24P^2}(3+2a)+O((\\Psi/P)^4).
+$$
+
+The integrals of $\\omega/(\\omega+P)^4$ and $1/(\\omega+P)^4$ are respectively $1/(6P^2)$ and $1/(3P^3)$. Consequently $\\Psi^2/T_c^2\\to4\\pi^2/(3+2a)$.
+
+These expansions are regular on the small-gap branch. Scale frequencies by $P$. For any fixed admissible shape, $C$ on mean-zero functions has a positive lower bound given by $\\min W$. In fact subtracting the constant $\\min W$ from $W$ leaves a positive convolution and a convergent geometric series for $A^{-1}$ on that subspace, with sup norm bounded by $1/(\\omega+\\min W)$. The gap sector changes sign under $\\theta\\to\\theta+\\pi/2$ and the current perturbation under $\\theta\\to\\theta+\\pi$, so both avoid the uniform zero mode. The analytic implicit expansion in the gap is therefore uniform on bounded frequencies for fixed shape. At large frequency the inverse is $O(1/\\omega)$, $f=O(\\Psi/\\omega)$ and the omitted terms in the subtracted gap and stiffness integrands are $O(\\Psi^4/\\omega^5)$ in scaled variables. The positive cubic coefficient selects the small nonzero solution just below the critical rate.
+
+## Current response
+
+A uniform superfluid momentum adds $i v_x p_s$ to $\\omega$, with $v_x=v_F\\cos\\theta$. Write $f=\\sin u$, $g=\\cos u$. Differentiating the equation
+
+$$
+\\omega\\sin u-\\Psi\\phi\\cos u+
+\\langle W(\\theta-\\theta')\\sin(u-u')\\rangle_{\\theta'}=0
+$$
+
+gives $\\partial_{p_s} u=-iJ^{-1}(v_x f)$ at zero flow. Here
+
+$$
+J h=(\\omega g+\\Psi\\phi f) h+
+\\langle W(\\theta-\\theta')\\cos(u-u') [h(\\theta)-h(\\theta')]\\rangle_{\\theta'}.
+$$
+
+The gap amplitude has no linear change by parity. The quasiclassical current from $\\langle v_x\\operatorname{Im} g\\rangle$ thus gives
+
+$$
+G=\\int_0^\\infty\\frac{\\langle v_x f,J^{-1}(v_x f)\\rangle}{\\langle v_x^2\\rangle}\\,d\\omega.
+$$
+
+In the clean case the angle-resolved integral of $\\Delta^2/(\\omega^2+\\Delta^2)^{3/2}$ is one except at the measure-zero nodes, fixing the normalization. The convolution in $J$ includes the current vertex. Using a single-particle lifetime here generally changes the result.
+
+At quadratic order replace $J$ by $A$ and $f$ by $f_1$. Since $v_x\\phi=v_F(\\cos\\theta+\\cos3\\theta)/\\sqrt2$, the first and third harmonics carry equal weight. With $F(z)=\\int_0^\\infty dt/[(t+1)^2(t+z)]$, one obtains
+
+$$
+G=\\frac{\\Psi^2}{2P^2}[F(r)+F(s)]+O((\\Psi/P)^4),
+\\qquad X=\\frac{2\\pi^2 r^2}{3+2a}[F(r)+F(s)].
+$$
+
+## Sharp optimization
+
+Under the probability measure $W(\\alpha)(1-\\cos2\\alpha)d\\alpha/(2\\pi P)$ write $z=\\cos\\alpha$ and $b=\\mathbb E z$. Elementary trigonometry gives
+
+$$
+r=\\mathbb E\\frac1{2(1+z)},\\qquad
+s=r+2b,\\qquad a=4\\mathbb E z^2.
+$$
+
+Thus $r\\ge1/4$, $s\\le r+2$ and $a\\le4$. The integral for $F$ is positive and decreasing. For $d\\ge0$, $r^2 F(r+d)$ increases strictly in $r$, since $r^2/(t+r+d)$ does so pointwise. Hence
+
+$$
+X\\ge\\frac{2\\pi^2r^2}{11}[F(r)+F(r+2)]
+\\ge\\frac{\\pi^2}{88}[F(1/4)+F(9/4)].
+$$
+
+For a wrapped normal density of width $w$ centered at zero, $C_m$ is proportional to $1-e^{-m^2w^2/2}$. As $w\\downarrow0$ the ratios approach $(1/4,9/4,4)$, proving sharpness. The order of limits matters. One may lower all rates and the pairing scale together for each shape to stay within weak scattering and the wide-cutoff regime.
+
+At any fixed $r>1/4$ the first inequality is sharp as well. Jensen's inequality gives $b\\ge b_0=1/(2r)-1$ and $a\\ge4b^2$, yielding the matching upper envelope
+
+$$
+\\sup X=\\sup_{b_0\\le b\\le1}\\frac{2\\pi^2r^2}{3+8b^2}[F(r)+F(r+2b)].
+$$
+
+To see attainability in the closure, put deflections at $\\pm\\arccos b$ with total weight $P/[2(1-b^2)]$ and add backscattering at $\\pi$ with weight $P[r-1/(2(1+b))]/2$. For $b_0<b<1$ the latter is positive. These two terms give exactly the specified $P,R$ and $a=4b^2$. Smooth both with a narrow wrapped Gaussian and adjust the two positive weights to keep $P,R$ fixed. The two-by-two system stays invertible for fixed interior $b$ by continuity. Then take endpoints by limits. Sending $b\\to1$ gives the conditional lower edge. For $r\\le1/2$ the upper edge is at $b_0$, since both numerator and inverse denominator decrease with $b\\ge0$.
+
+At $r=1$, $b_0=-1/2$ and $s\\to0$ gives a logarithmic divergence. Equivalently smooth angular peaks near $\\pm120^\\circ$ make the third harmonic nearly conserved while the first and second decay. The figure of merit is unbounded above across shapes even with the transport and pair rates both known.
+
+2026-12-16T21:02:56.338Z  output / excerpt  [record 319]
+ Wed Dec 16 21:02:56 UTC 2026

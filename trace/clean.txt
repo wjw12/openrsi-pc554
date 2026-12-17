@@ -1,0 +1,119 @@
+PC-554 · Additional original research tool records, UTC
+
+Partial extracts from the two derivations. Includes the pre-run checks,
+draft proof, code and numerical output. Omits administration, other work,
+private paths and independent reviews. The plus signs at line starts in
+the final extract are from patch syntax.
+
+2026-12-16T21:36:43.205Z  lead  custom_tool_call / excerpt  [1780]
+## Weak transport scattering
+
+The finite partition floor alone does not force the measured clean limit when A₀ = R/Tc approaches zero. Test whether the same model forces G to approach one uniformly from below as an inequality. Require a universal explicit lower bound on G with limit one, valid even if W changes shape and total scattering diverges relative to the transport rate, with no unknown gap amplitude. No claim of an upper bound unless separately proved. Check the frequency derivative identity and the variational current inequality before use. Independently review the proof. Require all fifteen previous nonlinear readings to respect the combined bound. Test angular clean-trial integral constants against direct quadrature to 10⁻⁸ relative at trial ratios 0.02, 0.2 and 2, and require the new bound to exceed 0.99 at A₀ = 10⁻¹². No finite sample or phase-fraction inference.
+
+2026-12-16T21:37:29.685Z  lead  custom_tool_call / excerpt  [1794]
+Use $v=v_F\cos\theta$. Both $f,w$ change sign under a quarter turn, so $\langle v^2 f w\rangle=\langle v^2\rangle\bar g'$. The difference between two quadratic forms is exactly
+$$
+\langle vw,J(vw)\rangle-\langle v^2w,Jw\rangle
+=\frac12\iint W(\theta-\theta')\cos(\eta-\eta') w(\theta)w(\theta')
+(v(\theta)-v(\theta'))^2\,d\mu\,d\mu',
+$$
+where $d\mu=d\theta/(2\pi)$. Bound the product in absolute value by the mean of the two squares. By symmetry one may keep just $w(\theta)^2$. Averaging the velocity difference squared over the four simultaneous quarter turns gives $v_F^2(1-\cos(\theta-\theta'))$. This bounds the right hand side above by $R\langle v^2\rangle\langle w^2\rangle$. Use Cauchy–Schwarz with $J$ and its inverse, testing the current source $vf$ against $vw$. Then
+$$
+\frac{\langle vf,J^{-1}(vf)\rangle}{\langle v^2\rangle}
+\ \ge\ \frac{\bar g'}{1+R/\omega},\qquad
+G\ \ge\ \frac{z}{z+R/\Psi}\left[1-\bar g(z\Psi)\right].
+$$
+For the second inequality simply integrate over $\omega\ge z\Psi$. The first holds at every frequency.
+
+2026-12-16T21:38:38.974Z  lead  custom_tool_call / excerpt  [1843]
+def clean_floor(A0):
+    """Lower bound on G. The finite trial set gives a conservative value."""
+    if A0 <= 0:
+        raise ValueError("Expected a positive transport half-width divided by Tc.")
+    if 4*A0*xc >= 1:
+        return 0.
+    alpha = 3*A0/c
+    best = 0.
+    for i in range(-42, 43):
+        z = alpha**(1/3) * 2**(i/8)
+        d = D(z)
+        q = z/(z+alpha) * (1-z*d-sqrt(4*alpha*d/(z*hypot(z, sqrt(2)))))
+        best = max(best, q)
+    return best
+
+
+def stiffness_floor(A0):
+    """Analytic inequalities evaluated in floating point as examples."""
+    return max(clean_floor(A0), transport_floor(A0)/A0**2)
+
+2026-12-16T21:38:45.269Z  lead  custom_tool_call_output / excerpt  [1847]
+z, D(z), gradient norm squared 0.02 2.540989180240029 141.4072162226526
+z, D(z), gradient norm squared 0.2 1.499348570447217 14.002800840280095
+z, D(z), gradient norm squared 2.0 0.4506431496802236 0.8164965809277259
+R/Tc   weak-transport G floor   combined G floor
+   1e-12  0.9987857475  0.9987857475
+   1e-09  0.9896757125  0.9896757125
+   1e-06  0.9169018817  0.9169018817
+  0.0001  0.6848506519  0.6848506519
+   0.001  0.4118273504  0.4118273504
+   0.003  0.2284159286  0.2284159286
+    0.01  0.0073952195  0.0128743520
+    0.03  0.0000000000  0.0127760303
+     0.1  0.0000000000  0.0124441924
+     0.3  0.0000000000  0.0115898131
+       1  0.0000000000  0.0093767259
+       3  0.0000000000  0.0061379241
+      10  0.0000000000  0.0011932548
+     100  0.0000000000  0.0000153651
+Nonlinear comparisons passed 15
+
+2026-12-16T21:39:53.722Z  lead  custom_tool_call / excerpt  [1912]
+## Upper response and sharpness control
+
+Test the integrated upper bound G ≤ 1 at arbitrary scattering by a finite-bandwidth resolvent argument. Require positivity of the two-energy measure, the correct transport vertex and a controlled bandwidth limit before removing frequency cutoffs. Keep the lower estimate independently. As a clean-end illustration, construct actual isotropic solutions parametrized by the dimensionless renormalized zero-frequency limit. Check the analytic clean integral representation and the upper and lower bounds at positive transition ratios where the weak bound is active. Require consistency to 10⁻⁶ of quadrature over positive frequencies with an independent transformation. Use an analytical limiting argument for sharpness. These are model statements.
+
+2026-12-16T21:40:19.863Z  lead  custom_tool_call / excerpt  [1930]
+gap_correction = integrate(lambda z: terms(z)[0]*terms(z)[1])
+    loss_integral = integrate(lambda z: terms(z)[0]**2)
+    low = quad(lambda z: terms(z)[1],0.,z0,**opts)[0] if z0>1e-14 else 0.
+    target = -log(rho) - (1.5*log(2)-.5) + low + rho*gap_correction
+    tc = brentq(lambda t: log_critical(t)-target,.001,1.e5)
+    return 1/tc, 1-z0/rho-rho*loss_integral
+
+2026-12-16T21:40:24.576Z  lead  custom_tool_call_output / excerpt  [1935]
+log z0    R/Tc          G             weak floor    max change
+    -2  1.1872824631  0.5369047879  0.0000000000  0
+   -10  0.3127543677  0.8476785521  0.0000000000  0
+   -50  0.0662574866  0.9654535319  0.0000000000  1.11e-16
+  -150  0.0222992647  0.9882214849  0.0000000000  1.11e-16
+  -300  0.0111764802  0.9940769201  0.0000000000  0
+  -600  0.0055949647  0.9970299314  0.1130919485  0
+
+2026-12-16T21:41:26.608Z  upper proof  custom_tool_call / excerpt  [1048]
++Fix $0<\epsilon<\Omega$ and put $p(\omega)=1-\omega^2/\Omega^2$ on $[0,\Omega]$. We claim
++$$
++\int_\epsilon^\Omega p(\omega)\chi_\Lambda(\omega)\,d\omega
++\ \le\ \frac2{\Omega^2}\int_0^\Omega\omega
++\left[-\operatorname{Im}\mathcal T(V^2\mathcal R)\right]d\omega. \tag{1}
++$$
++By partial fractions, the left side integrates against $\nu$ the divided difference of
++$$
++k_\epsilon(E)=-E\int_\epsilon^\Omega
++\frac{p(\omega)}{\omega^2+E^2}\,d\omega,
++$$
++with the derivative on the diagonal. The exchange of integrals is harmless for $\epsilon>0$. We bound that difference from above by $[d_\Omega(E)+d_\Omega(E')]/2$, where
++$$
++d_\Omega(E)=\frac2{\Omega^2}\int_0^\Omega
++\frac{\omega^2}{\omega^2+E^2}\,d\omega.
++$$
++For opposite signs or a zero argument the divided difference is nonpositive, including $k_\epsilon'(0)<0$. On each open half-line the zero-cutoff expression is
++$$
++k_0(E)=-(1+E^2/\Omega^2)\arctan(\Omega/E)+E/\Omega,\qquad
++k_0'(E)=d_\Omega(E).
++$$
++For $E>0$, the difference $k_\epsilon-k_0$ is
++$$
++\int_0^{\epsilon/E}\frac{1-E^2s^2/\Omega^2}{1+s^2}\,ds,
++$$
++which decreases with $E$. By oddness it also decreases on the negative half-line. Thus for two energies of the same sign we can use the divided difference of $k_0$ as an upper bound. It is the interval average of $d_\Omega$, which is convex on each half-line since $d_\Omega''(E)=4\Omega/(\Omega^2+E^2)^2$. Its average is bounded by the mean of its endpoint values. This includes the diagonal by continuity within each half-line. Integrate against $\nu$ and use the two equal marginals to obtain $\int d_\Omega\,d\rho$. The resolvent formula for $-\operatorname{Im}(i\omega-E)^{-1}$ gives (1), with nonnegative integrands on the right.
++
