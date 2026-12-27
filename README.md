@@ -198,3 +198,7 @@ The quadratic scaling and the strong pair-breaking expansion have precedents. Se
 The proposed additions are the sharp optimization across angular kernels at a fixed-shape edge, the loss of an upper bound at equal transport and pair rates, and a finite bound uniform over kernels requiring only the transport half-width as a rate input, with sharp limits at both ends. The cited studies and the citation searches in the log did not establish a prior equivalent bound. This is a limited literature comparison, with no claim to priority for the underlying equations or power law.
 
 [Božović et al.](https://doi.org/10.1038/nature19061) motivate the stiffness question in overdoped film measurements. [Tromp et al.](https://arxiv.org/abs/2205.09740) investigate the spatial distribution of gaps in a different cuprate, and [the normal-fluid study](https://arxiv.org/abs/2306.05927) uses tunneling in Bi-2201. Neither a local gap map nor a residual density of states is the normalized elastic response used here. The test would need stiffness, intraband spectral weight and residual optical width on the same samples. The finite bound allows the shape to change between samples within the stated class. The two microscopic explanations in PC-554 remain open for particular materials.
+
+## License
+
+The author’s original code, text, data and agent trajectories in this revision are licensed under [MIT + No Capture v1.1 (MITNC-1.1)](LICENSE). Third-party materials retain their own terms. Earlier grants and Physics Commons submission terms remain unchanged.
